@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="km" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ប្រព័ន្ធគ្រប់គ្រងការដាក់ពាក្យចូលរៀន | Student Admission Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="app-header">
+    <div class="nav-container">
+      <a href="#" class="brand-logo" onclick="switchTab('apply'); return false;">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <div>
+          <h1>វិទ្យាស្ថានពហុបច្ចេកទេសភូមិភាគតេជោសែនសៀមរាប</h1>
+          <span>ប្រព័ន្ធគ្រប់គ្រងការដាក់ពាក្យចូលរៀន</span>
+        </div>
+      </a>
+
+      <ul class="nav-menu">
+        <li>
+          <a class="nav-link active" id="nav-apply" onclick="switchTab('apply')">
+            <i class="fa-solid fa-file-signature"></i> ដាក់ពាក្យចូលរៀន
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" id="nav-track" onclick="switchTab('track')">
+            <i class="fa-solid fa-magnifying-glass-chart"></i> ពិនិត្យស្ថានភាព
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" id="nav-admin" onclick="switchTab('admin')">
+            <i class="fa-solid fa-user-shield"></i> ផ្ទាំង Admin
+          </a>
+        </li>
+      </ul>
+
+      <div class="header-actions">
+        <button class="theme-toggle-btn" id="themeToggle" title="ប្តូរពណ៌ផ្ទៃ (Dark/Light)">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="main-wrapper">
+
+    <!-- VIEW 1: ONLINE APPLICATION FORM -->
+    <section id="applyView" class="view-section active">
+      <div class="hero-banner">
+        <div class="hero-content">
+          <h2><i class="fa-solid fa-school-flag"></i> ស្វាគមន៍មកកាន់ការចុះឈ្មោះចូលរៀន Online</h2>
+          <p>សូមបំពេញព័ត៌មានខាងក្រោមឱ្យបានត្រឹមត្រូវ ដើម្បីដាក់ពាក្យចូលរៀនសម្រាប់ឆ្នាំសិក្សា ២០២៦-២០២៧។</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-id-card"></i> ទម្រង់បែបបទសុំចុះឈ្មោះចូលរៀន
+          </div>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">សញ្ញា (<span class="required" style="color:red;">*</span>) តម្រូវឱ្យបំពេញជាដាច់ខាត</span>
+        </div>
+
+        <form id="admissionForm" onsubmit="handleFormSubmit(event)">
+          <div class="form-grid">
+            
+            <!-- Personal Info -->
+            <div class="form-group">
+              <label class="form-label">គោត្តនាម និង នាម (ភាសាខ្មែរ) <span class="required">*</span></label>
+              <input type="text" class="form-control" id="fullNameKh" placeholder="ឧ. សុខ ចាន់ដារ៉ា" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Full Name (English) <span class="required">*</span></label>
+              <input type="text" class="form-control" id="fullNameEn" placeholder="e.g. SOK CHANDARA" style="text-transform: uppercase;" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ភេទ (Gender) <span class="required">*</span></label>
+              <select class="form-control" id="gender" required>
+                <option value="">-- ជ្រើសរើស --</option>
+                <option value="ប្រុស">ប្រុស (Male)</option>
+                <option value="ស្រី">ស្រី (Female)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ថ្ងៃ ខែ ឆ្នាំកំណើត <span class="required">*</span></label>
+              <input type="date" class="form-control" id="dob" required>
+            </div>
+
+            <!-- Place of Birth Information -->
+            <div class="form-group">
+              <label class="form-label">រាជធានី / ខេត្តកំណើត (Province of Birth) <span class="required">*</span></label>
+              <select class="form-control" id="pobProvince" onchange="onPobProvinceChange()" required>
+                <option value="">-- ជ្រើសរើស រាជធានី/ខេត្តកំណើត --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ក្រុង / ស្រុក / ខណ្ឌកំណើត (District of Birth) <span class="required">*</span></label>
+              <select class="form-control" id="pobDistrict" onchange="onPobDistrictChange()" required disabled>
+                <option value="">-- ជ្រើសរើស ក្រុង/ស្រុក/ខណ្ឌ --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ឃុំ / សង្កាត់កំណើត (Commune of Birth) <span class="required">*</span></label>
+              <select class="form-control" id="pobCommuneSelect" onchange="onPobCommuneChange()" required disabled>
+                <option value="">-- ជ្រើសរើស ឃុំ/សង្កាត់ --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ភូមិកំណើត (Village of Birth) <span class="required">*</span></label>
+              <input type="text" class="form-control" id="pobVillageSelect" placeholder="វាយបញ្ចូលឈ្មោះភូមិកំណើត..." required>
+              <small class="form-hint" style="color: var(--text-muted); font-size: 0.78rem; margin-top: 0.25rem; display: block;">
+                <i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> វាយបញ្ចូលឈ្មោះភូមិដោយដៃ
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">លេខទូរស័ព្ទទំនាក់ទំនង <span class="required">*</span></label>
+              <input type="tel" class="form-control" id="phone" placeholder="012 345 678" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">អ៊ីមែល (Email)</label>
+              <input type="email" class="form-control" id="email" placeholder="student@example.com">
+            </div>
+
+            <!-- Academic Info -->
+            <div class="form-group">
+              <label class="form-label">កម្រិតវប្បធម៌ (Education Level) <span class="required">*</span></label>
+              <select class="form-control" id="educationLevel" required>
+                <option value="">-- ជ្រើសរើសកម្រិតវប្បធម៌ --</option>
+                <option value="សញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (បាក់ឌុប)">សញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (បាក់ឌុប / Grade 12)</option>
+                <option value="សញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ (ឌុប)">សញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ (ឌុប / Grade 9)</option>
+                <option value="សញ្ញាបត្របច្ចេកទេស និងវិជ្ជាជីវៈ">សញ្ញាបត្របច្ចេកទេស និងវិជ្ជាជីវៈ (C1 / C2 / C3)</option>
+                <option value="បរិញ្ញាបត្ររង / បរិញ្ញាបត្រ">បរិញ្ញាបត្ររង / បរិញ្ញាបត្រ (Associate / Bachelor)</option>
+                <option value="ផ្សេងៗ">ផ្សេងៗ (Other)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ឆ្នាំបញ្ចប់ទី១២ (Graduation Year)</label>
+              <input type="text" class="form-control" id="gradYear" placeholder="វាយបញ្ចូលឆ្នាំបញ្ចប់ ឧ. 2024">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">កម្រិត / ជំនាញដែលចង់រៀន <span class="required">*</span></label>
+              <select class="form-control" id="targetGrade" required>
+                <option value="">-- ជ្រើសរើសកម្រិត/ជំនាញ --</option>
+                <optgroup label="កម្រិតចំណេះទូទៅ (Grade 1-12)">
+                  <option value="ថ្នាក់ទី ១០ (Grade 10)">ថ្នាក់ទី ១០ (Grade 10)</option>
+                  <option value="ថ្នាក់ទី ១១ (Grade 11)">ថ្នាក់ទី ១១ (Grade 11)</option>
+                  <option value="ថ្នាក់ទី ១២ (Grade 12)">ថ្នាក់ទី ១២ (Grade 12)</option>
+                </optgroup>
+                <optgroup label="កម្រិតឧត្តមសិក្សា / បរិញ្ញាបត្រ (University Major)">
+                  <option value="វិទ្យាសាស្ត្រកុំព្យូទ័រ (Computer Science)">វិទ្យាសាស្ត្រកុំព្យូទ័រ (Computer Science)</option>
+                  <option value="គ្រប់គ្រងពាណិជ្ជកម្ម (Business Admin)">គ្រប់គ្រងពាណិជ្ជកម្ម (Business Admin)</option>
+                  <option value="ភាសាអង់គ្លេសពាណិជ្ជកម្ម (Business English)">ភាសាអង់គ្លេសពាណិជ្ជកម្ម (Business English)</option>
+                  <option value="រចនាក្រាហ្វិក និងមេឌៀ (Design & Media)">រចនាក្រាហ្វិក និងមេឌៀ (Design & Media)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">វេនសិក្សា (Study Shift) <span class="required">*</span></label>
+              <select class="form-control" id="studyShift" required>
+                <option value="វេនព្រឹក (Morning)">វេនព្រឹក (7:30 AM - 11:30 AM)</option>
+                <option value="វេនរសៀល (Afternoon)">វេនរសៀល (1:00 PM - 5:00 PM)</option>
+                <option value="វេនយប់ (Evening)">វេនយប់ (5:30 PM - 8:30 PM)</option>
+                <option value="ចុងសប្តាហ៍ (Weekend)">ចុងសប្តាហ៍ (Sat - Sun)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ប្រភពសាលាចាស់ (Previous School)</label>
+              <input type="text" class="form-control" id="prevSchool" placeholder="ឈ្មោះសាលាដែលធ្លាប់រៀន">
+            </div>
+
+            <!-- Parent Info -->
+            <div class="form-group">
+              <label class="form-label">ឈ្មោះអាណាព្យាបាល / ឱពុកម្តាយ <span class="required">*</span></label>
+              <input type="text" class="form-control" id="guardianName" placeholder="ឈ្មោះអាណាព្យាបាល" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">លេខទូរស័ព្ទអាណាព្យាបាល <span class="required">*</span></label>
+              <input type="tel" class="form-control" id="guardianPhone" placeholder="098 765 432" required>
+            </div>
+
+            <!-- Address Information (Cambodia Administrative Divisions) -->
+            <div class="form-group">
+              <label class="form-label">រាជធានី / ខេត្តបច្ចុប្បន្ន (Current Province) <span class="required">*</span></label>
+              <select class="form-control" id="addrProvince" onchange="onProvinceChange()" required>
+                <option value="">-- ជ្រើសរើស រាជធានី/ខេត្ត --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ក្រុង / ស្រុក / ខណ្ឌបច្ចុប្បន្ន (Current District) <span class="required">*</span></label>
+              <select class="form-control" id="addrDistrict" onchange="onDistrictChange()" required disabled>
+                <option value="">-- ជ្រើសរើស ក្រុង/ស្រុក/ខណ្ឌ --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ឃុំ / សង្កាត់ (Commune / Sangkat) <span class="required">*</span></label>
+              <select class="form-control" id="addrCommuneSelect" onchange="onCommuneChange()" required disabled>
+                <option value="">-- ជ្រើសរើស ឃុំ/សង្កាត់ --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ភូមិ (Village) <span class="required">*</span></label>
+              <input type="text" class="form-control" id="addrVillageSelect" placeholder="វាយបញ្ចូលឈ្មោះភូមិ..." required>
+              <small class="form-hint" style="color: var(--text-muted); font-size: 0.78rem; margin-top: 0.25rem; display: block;">
+                <i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> វាយបញ្ចូលឈ្មោះភូមិដោយដៃ
+              </small>
+            </div>
+
+            <!-- Upload Student Photo & Required Attachments (4 in 1 Row / Responsive Grid) -->
+            <div class="form-group full-width" style="margin-top: 1.25rem;">
+              <label class="form-label" style="font-size: 1.05rem; color: var(--primary); font-weight: 700; margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-folder-open"></i> រូបថត និង ឯកសារភ្ជាប់ចាំបាច់ (Photo & Attachments) <span class="required">*</span>
+              </label>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
+
+                <!-- 1. Student Photo (4x6 Blue Background, Suit) -->
+                <div class="photo-upload-box" style="padding: 1.25rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between;" onclick="document.getElementById('photoInput').click()">
+                  <div>
+                    <img id="photoPreview" class="upload-preview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Preview Photo" style="margin: 0 auto 0.5rem auto;">
+                    <p style="font-weight: 700; margin-bottom: 0.25rem; font-size: 0.95rem; color: var(--text-heading);">១. រូបថតសិស្ស ៤x៦ (Photo)</p>
+                    <p style="font-size: 0.78rem; color: var(--primary); font-weight: 700; margin-bottom: 0.5rem;">
+                      <i class="fa-solid fa-circle-info"></i> ផ្ទៃខៀវ, អាវធំ/អាវសកល
+                    </p>
+                  </div>
+                  <span class="badge" style="background: rgba(37, 99, 235, 0.12); color: var(--primary); font-size: 0.78rem;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> ជ្រើសរើសរូបថត ៤x៦
+                  </span>
+                  <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="previewImage(event)">
+                </div>
+
+                <!-- 2. National ID Card -->
+                <div class="photo-upload-box" style="padding: 1.25rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between;" onclick="document.getElementById('idCardInput').click()">
+                  <div>
+                    <i class="fa-solid fa-id-card" style="font-size: 2.5rem; color: #0284c7; margin-bottom: 0.6rem; display: block;"></i>
+                    <p style="font-weight: 700; margin-bottom: 0.25rem; font-size: 0.95rem; color: var(--text-heading);">២. អត្តសញ្ញាណប័ណ្ណ (ID Card)</p>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem;" id="idCardFileName">រូបថត ឬ ឯកសារ PDF</p>
+                  </div>
+                  <span class="badge" style="background: rgba(2, 132, 199, 0.12); color: #0284c7; font-size: 0.78rem;" id="idCardBadge">
+                    <i class="fa-solid fa-paperclip"></i> ភ្ជាប់អត្តសញ្ញាណប័ណ្ណ
+                  </span>
+                  <input type="file" id="idCardInput" accept="image/*,.pdf" style="display: none;" onchange="onDocumentUpload(event, 'idCardFileName', 'idCardBadge', 'អត្តសញ្ញាណប័ណ្ណ')">
+                </div>
+
+                <!-- 3. Birth Certificate -->
+                <div class="photo-upload-box" style="padding: 1.25rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between;" onclick="document.getElementById('birthCertInput').click()">
+                  <div>
+                    <i class="fa-solid fa-file-signature" style="font-size: 2.5rem; color: #16a34a; margin-bottom: 0.6rem; display: block;"></i>
+                    <p style="font-weight: 700; margin-bottom: 0.25rem; font-size: 0.95rem; color: var(--text-heading);">៣. សំបុត្រកំណើត (Birth Cert)</p>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem;" id="birthCertFileName">រូបថត ឬ ឯកសារ PDF</p>
+                  </div>
+                  <span class="badge" style="background: rgba(22, 163, 74, 0.12); color: #16a34a; font-size: 0.78rem;" id="birthCertBadge">
+                    <i class="fa-solid fa-paperclip"></i> ភ្ជាប់សំបុត្រកំណើត
+                  </span>
+                  <input type="file" id="birthCertInput" accept="image/*,.pdf" style="display: none;" onchange="onDocumentUpload(event, 'birthCertFileName', 'birthCertBadge', 'សំបុត្រកំណើត')">
+                </div>
+
+                <!-- 4. Grade 12 Certificate / Diploma -->
+                <div class="photo-upload-box" style="padding: 1.25rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between;" onclick="document.getElementById('degreeCertInput').click()">
+                  <div>
+                    <i class="fa-solid fa-graduation-cap" style="font-size: 2.5rem; color: #8b5cf6; margin-bottom: 0.6rem; display: block;"></i>
+                    <p style="font-weight: 700; margin-bottom: 0.25rem; font-size: 0.95rem; color: var(--text-heading);">៤. សញ្ញាបត្រទី១២ (Grade 12 Cert)</p>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem;" id="degreeCertFileName">រូបថត ឬ ឯកសារ PDF</p>
+                  </div>
+                  <span class="badge" style="background: rgba(139, 92, 246, 0.12); color: #8b5cf6; font-size: 0.78rem;" id="degreeCertBadge">
+                    <i class="fa-solid fa-paperclip"></i> ភ្ជាប់សញ្ញាបត្រទី១២
+                  </span>
+                  <input type="file" id="degreeCertInput" accept="image/*,.pdf" style="display: none;" onchange="onDocumentUpload(event, 'degreeCertFileName', 'degreeCertBadge', 'សញ្ញាបត្រទី១២')">
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          <div style="margin-top: 1.5rem; text-align: right;">
+            <button type="reset" class="btn btn-secondary" style="margin-right: 0.5rem;">
+              <i class="fa-solid fa-rotate-left"></i> សម្អាតទម្រង់
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> បញ្ជូនពាក្យសុំចូលរៀន
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: TRACK APPLICATION STATUS -->
+    <section id="trackView" class="view-section">
+      <div class="hero-banner" style="background: linear-gradient(135deg, #0f766e, #0d9488);">
+        <div class="hero-content">
+          <h2><i class="fa-solid fa-shield-halved"></i> តាមដាន និង ពិនិត្យស្ថានភាពពាក្យសុំ</h2>
+          <p>វាយបញ្ចូលលេខកូដពាក្យសុំ (ឧ. ADM-001) ឬ លេខទូរស័ព្ទ ដើម្បីត្រួតពិនិត្យការអនុម័ត។</p>
+        </div>
+      </div>
+
+      <div class="card tracker-card">
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label class="form-label">ស្វែងរកតាម លេខកូដពាក្យ (Application Code) ឬ លេខទូរស័ព្ទ</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" class="form-control" id="trackInput" placeholder="ឧ. ADM-001 ឬ 012345678" style="font-size: 1.05rem;">
+            <button class="btn btn-primary" onclick="searchStatus()">
+              <i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក
+            </button>
+          </div>
+        </div>
+
+        <div id="trackResultContainer" style="display: none;">
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <h3 id="resultStudentName" style="font-size: 1.3rem;">សុខ ចាន់ដារ៉ា</h3>
+            <p id="resultAppCode" style="color: var(--primary); font-weight: 700; font-family: monospace;">ADM-001</p>
+            <div id="resultStatusBadge" style="margin-top: 0.5rem;"></div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="timeline">
+            <div class="timeline-progress" id="timelineProgressBar" style="width: 50%;"></div>
+            
+            <div class="timeline-step completed" id="step1">
+              <div class="step-icon"><i class="fa-solid fa-file-lines"></i></div>
+              <div class="step-text">បានដាក់ពាក្យ</div>
+            </div>
+
+            <div class="timeline-step active" id="step2">
+              <div class="step-icon"><i class="fa-solid fa-user-clock"></i></div>
+              <div class="step-text">កំពុងពិនិត្យ</div>
+            </div>
+
+            <div class="timeline-step" id="step3">
+              <div class="step-icon"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="step-text">ទទួលបានការអនុម័ត</div>
+            </div>
+          </div>
+
+          <div class="card" style="background: var(--bg-card-hover); border-style: dashed; margin-top: 1.5rem;">
+            <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-muted);">ព័ត៌មានលម្អិតបន្ថែម៖</h4>
+            <ul style="list-style: none; font-size: 0.9rem; line-height: 1.8;">
+              <li><strong>ទីកន្លែងកំណើត៖</strong> <span id="resPob">-</span></li>
+              <li><strong>កម្រិតវប្បធម៌៖</strong> <span id="resEduLevel">-</span></li>
+              <li><strong>ឆ្នាំបញ្ចប់ទី១២៖</strong> <span id="resGradYear">-</span></li>
+              <li><strong>កម្រិត/ជំនាញ៖</strong> <span id="resGrade">-</span></li>
+              <li><strong>វេនសិក្សា៖</strong> <span id="resShift">-</span></li>
+              <li><strong>កាលបរិច្ឆេទដាក់ពាក្យ៖</strong> <span id="resDate">-</span></li>
+              <li><strong>ចំណាំពី Admin៖</strong> <span id="resAdminNotes" style="color: var(--primary);">-</span></li>
+            </ul>
+            <div style="margin-top: 1rem; text-align: right;" class="no-print">
+              <button class="btn btn-secondary btn-sm" onclick="printCurrentSlip()">
+                <i class="fa-solid fa-print"></i> បោះពុម្ពប័ណ្ណទទួលពាក្យ (Print Slip)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="trackNotFound" style="display: none; text-align: center; padding: 2rem; color: var(--text-muted);">
+          <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
+          <p>មិនរកឃើញទិន្នន័យពាក្យសុំឡើយ! សូមពិនិត្យមើលកូដ ឬ លេខទូរស័ព្ទឡើងវិញ។</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ADMIN DASHBOARD -->
+    <section id="adminView" class="view-section">
+      <div class="hero-banner" style="background: linear-gradient(135deg, #0f172a, #1e293b);">
+        <div class="hero-content">
+          <h2><i class="fa-solid fa-chart-line"></i> ផ្ទាំងគ្រប់គ្រងទិន្នន័យ (Admin Management Portal)</h2>
+          <p>គ្រប់គ្រងពាក្យសុំសិស្ស, អនុម័ត/បដិសេធពាក្យ, មើលរបាយការណ៍ និងទាញយកទិន្នន័យជា Excel/CSV។</p>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-info">
+            <p>សិស្សដាក់ពាក្យសរុប</p>
+            <h3 id="metricTotal">0</h3>
+          </div>
+          <div class="metric-icon blue"><i class="fa-solid fa-users"></i></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-info">
+            <p>រង់ចាំការពិនិត្យ (Pending)</p>
+            <h3 id="metricPending">0</h3>
+          </div>
+          <div class="metric-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-info">
+            <p>បានអនុម័ត (Approved)</p>
+            <h3 id="metricApproved">0</h3>
+          </div>
+          <div class="metric-icon green"><i class="fa-solid fa-user-check"></i></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-info">
+            <p>បដិសេធ (Rejected)</p>
+            <h3 id="metricRejected">0</h3>
+          </div>
+          <div class="metric-icon red"><i class="fa-solid fa-user-xmark"></i></div>
+        </div>
+      </div>
+
+      <!-- Analytics Charts -->
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-chart-column"></i> ចំនួនសិស្សតាមជំនាញ/កម្រិត</div>
+          </div>
+          <div class="chart-container" id="majorChartContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-chart-pie"></i> ស្ថិតិតាមវេនសិក្សា (Shifts)</div>
+          </div>
+          <div class="chart-container" id="shiftChartContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-table-list"></i> បញ្ជីឈ្មោះសិស្សដាក់ពាក្យទាំងអស់</div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" onclick="exportToCSV()" title="ទាញយកជា CSV">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="resetToSampleData()" title="ផ្ទុកទិន្នន័យគំរូមកវិញ">
+              <i class="fa-solid fa-arrows-rotate"></i> Reset Sample Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters & Search Toolbar -->
+        <div class="table-toolbar">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="form-control" id="adminSearchInput" placeholder="ស្វែងរកតាមឈ្មោះ, កូដ, ឬលេខទូរស័ព្ទ..." oninput="renderAdminTable()">
+          </div>
+
+          <div class="filter-actions">
+            <select class="form-control" id="statusFilter" style="width: auto;" onchange="renderAdminTable()">
+              <option value="ALL">-- ស្ថានភាពទាំងអស់ --</option>
+              <option value="រង់ចាំពិនិត្យ">រង់ចាំពិនិត្យ (Pending)</option>
+              <option value="បានអនុម័ត">បានអនុម័ត (Approved)</option>
+              <option value="បដិសេធ">បដិសេធ (Rejected)</option>
+            </select>
+
+            <select class="form-control" id="shiftFilter" style="width: auto;" onchange="renderAdminTable()">
+              <option value="ALL">-- វេនសិក្សាទាំងអស់ --</option>
+              <option value="វេនព្រឹក (Morning)">វេនព្រឹក</option>
+              <option value="វេនរសៀល (Afternoon)">វេនរសៀល</option>
+              <option value="វេនយប់ (Evening)">វេនយប់</option>
+              <option value="ចុងសប្តាហ៍ (Weekend)">ចុងសប្តាហ៍</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>កូដ & ឈ្មោះសិស្ស</th>
+                <th>ភេទ</th>
+                <th>លេខទូរស័ព្ទ</th>
+                <th>កម្រិត/ជំនាញ</th>
+                <th>វេនសិក្សា</th>
+                <th>ថ្ងៃដាក់ពាក្យ</th>
+                <th>ស្ថានភាព</th>
+                <th style="text-align: right;">សកម្មភាព</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Student Detail & Admin Action & Slip Print -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalTitle"><i class="fa-solid fa-address-card"></i> ព័ត៌មានលម្អិតរបស់សិស្ស</h3>
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body" id="printableModalArea">
+        <div id="modalDetailContent">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">បិទ (Close)</button>
+        <button class="btn btn-primary" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> បោះពុម្ពប័ណ្ណ (Print Slip)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>© ២០២៦ ប្រព័ន្ធគ្រប់គ្រងការដាក់ពាក្យចូលរៀន (Student Admission Management System) | បង្កើតឡើងដោយក្តីស្រឡាញ់ 💖</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
