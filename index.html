@@ -62,7 +62,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">
-            <i class="fa-solid fa-id-card"></i> ទម្រង់បែបបទសុំចុះឈ្មោះចូលរៀន
+            <i class="fa-solid fa-user-pen"></i> ការបញ្ចូលព័ត៌មានសិស្ស-និស្សិត (Student Information Entry)
           </div>
           <span style="font-size: 0.85rem; color: var(--text-muted);">សញ្ញា (<span class="required" style="color:red;">*</span>) តម្រូវឱ្យបំពេញជាដាច់ខាត</span>
         </div>
@@ -449,9 +449,12 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title"><i class="fa-solid fa-table-list"></i> បញ្ជីឈ្មោះសិស្សដាក់ពាក្យទាំងអស់</div>
-          <div style="display: flex; gap: 0.5rem;">
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="generate1000MockStudents()" title="បង្កើតទិន្នន័យគំរូ ១,០០០ នាក់សម្រាប់តេស្ត">
+              <i class="fa-solid fa-database" style="color:var(--primary);"></i> បង្កើតទិន្នន័យ ១,០០០ នាក់
+            </button>
             <button class="btn btn-secondary btn-sm" onclick="exportToCSV()" title="ទាញយកជា CSV">
-              <i class="fa-solid fa-file-csv"></i> Export CSV
+              <i class="fa-solid fa-file-csv" style="color:#16a34a;"></i> Export CSV
             </button>
             <button class="btn btn-primary btn-sm" onclick="resetToSampleData()" title="ផ្ទុកទិន្នន័យគំរូមកវិញ">
               <i class="fa-solid fa-arrows-rotate"></i> Reset Sample Data
@@ -463,18 +466,18 @@
         <div class="table-toolbar">
           <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" class="form-control" id="adminSearchInput" placeholder="ស្វែងរកតាមឈ្មោះ, កូដ, ឬលេខទូរស័ព្ទ..." oninput="renderAdminTable()">
+            <input type="text" class="form-control" id="adminSearchInput" placeholder="ស្វែងរកតាមឈ្មោះ, កូដ, ឬលេខទូរស័ព្ទ..." oninput="onSearchInput()">
           </div>
 
           <div class="filter-actions">
-            <select class="form-control" id="statusFilter" style="width: auto;" onchange="renderAdminTable()">
+            <select class="form-control" id="statusFilter" style="width: auto;" onchange="onFilterChange()">
               <option value="ALL">-- ស្ថានភាពទាំងអស់ --</option>
               <option value="រង់ចាំពិនិត្យ">រង់ចាំពិនិត្យ (Pending)</option>
               <option value="បានអនុម័ត">បានអនុម័ត (Approved)</option>
               <option value="បដិសេធ">បដិសេធ (Rejected)</option>
             </select>
 
-            <select class="form-control" id="shiftFilter" style="width: auto;" onchange="renderAdminTable()">
+            <select class="form-control" id="shiftFilter" style="width: auto;" onchange="onFilterChange()">
               <option value="ALL">-- វេនសិក្សាទាំងអស់ --</option>
               <option value="វេនព្រឹក (Morning)">វេនព្រឹក</option>
               <option value="វេនរសៀល (Afternoon)">វេនរសៀល</option>
@@ -503,6 +506,24 @@
               <!-- Rendered via JS -->
             </tbody>
           </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-wrapper" id="paginationWrapper">
+          <div class="pagination-info">
+            <span id="paginationSummary">បង្ហាញទិន្នន័យ 1 - 25 នៃ 0 នាក់</span>
+            <label style="margin-left: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">បង្ហាញ៖ 
+              <select class="page-size-select" id="pageSizeSelect" onchange="changePageSize(this.value)">
+                <option value="10">10 នាក់/ទំព័រ</option>
+                <option value="25" selected>25 នាក់/ទំព័រ</option>
+                <option value="50">50 នាក់/ទំព័រ</option>
+                <option value="100">100 នាក់/ទំព័រ</option>
+              </select>
+            </label>
+          </div>
+          <div class="pagination-controls" id="paginationButtons">
+            <!-- Buttons dynamically generated in JS -->
+          </div>
         </div>
       </div>
     </section>

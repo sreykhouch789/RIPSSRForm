@@ -230,45 +230,194 @@ const sampleStudents = [
   }
 ];
 
-function loadData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+// IndexedDB Database Manager for high capacity storage (1,000+ to 10,000+ student records)
+const IDB_NAME = 'SchoolAdmissionDB';
+const IDB_VERSION = 1;
+const IDB_STORE = 'students_store';
 
-  if (saved) {
+function openIndexedDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) {
+      resolve(null);
+      return;
+    }
     try {
+      const request = indexedDB.open(IDB_NAME, IDB_VERSION);
+      request.onerror = () => resolve(null);
+      request.onsuccess = (e) => resolve(e.target.result);
+      request.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        }
+      };
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+async function loadData() {
+  try {
+    const db = await openIndexedDB();
+    if (db) {
+      const idbData = await new Promise((resolve) => {
+        try {
+          const tx = db.transaction([IDB_STORE], 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+
+      if (Array.isArray(idbData) && idbData.length > 0) {
+        studentsData = idbData;
+        refreshAllViews();
+        return;
+      }
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
         studentsData = parsed;
-      } else {
-        studentsData = JSON.parse(JSON.stringify(sampleStudents));
-        saveData();
+        saveData(); // Sync to IndexedDB
+        refreshAllViews();
+        return;
       }
-    } catch (e) {
-      studentsData = JSON.parse(JSON.stringify(sampleStudents));
-      saveData();
     }
-  } else {
+
     studentsData = JSON.parse(JSON.stringify(sampleStudents));
     saveData();
+    refreshAllViews();
+  } catch (e) {
+    studentsData = JSON.parse(JSON.stringify(sampleStudents));
+    refreshAllViews();
   }
 }
 
-function saveData() {
+async function saveData() {
+  // 1. LocalStorage save with quota fallback
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(studentsData));
   } catch (e) {
-    console.error('Failed to save to localStorage:', e);
+    console.warn('LocalStorage quota limit reached, utilizing IndexedDB high capacity storage:', e);
   }
+
+  // 2. High capacity IndexedDB save (Unlimited browser storage space)
+  try {
+    const db = await openIndexedDB();
+    if (db) {
+      const tx = db.transaction([IDB_STORE], 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      store.clear();
+      studentsData.forEach(s => store.put(s));
+    }
+  } catch (e) {
+    console.error('Failed to save to IndexedDB:', e);
+  }
+}
+
+function refreshAllViews() {
+  renderAdminTable();
+  renderDashboardMetrics();
+  renderCharts();
 }
 
 function resetToSampleData() {
   if (confirm('តើអ្នកពិតជាចង់កំណត់ទិន្នន័យឡើងវិញជា Sample Data ឬ?')) {
     studentsData = JSON.parse(JSON.stringify(sampleStudents));
     saveData();
-    renderAdminTable();
-    renderDashboardMetrics();
-    renderCharts();
+    currentPage = 1;
+    refreshAllViews();
     showToast('ទិន្នន័យត្រូវកំណត់ឡើងវិញជោគជ័យ!', 'info');
   }
+}
+
+// Generate 1,000 Mock Students for Performance Testing
+function generate1000MockStudents() {
+  if (!confirm('តើអ្នកពិតជាចង់បង្កើតទិន្នន័យសិស្សគំរូចំនួន ១,០០០ នាក់ចូលក្នុងប្រព័ន្ធឬ?')) return;
+
+  const khmerLastNames = ['សុខ', 'ចាន់', 'គឹម', 'លី', 'មាស', 'ហេង', 'កែវ', 'ជា', 'ងួន', 'រតនៈ', 'អ៊ុង', 'សុង', 'សាត', 'អ៊ឹម', 'ទៀង', 'ហ៊ុយ', 'ប៉ែន'];
+  const khmerFirstNames = ['ដារ៉ា', 'សុជាតិ', 'ម៉េងហុង', 'សុភក្ត្រា', 'ស្រីនាង', 'វុទ្ធា', 'សុភា', 'វិចិត្រ', 'រដ្ឋា', 'បុប្ផា', 'ផល្លា', 'សម្បត្តិ', 'រ៉ានី', 'សម្ផស្ស', 'ធារ៉ា', 'កុសល', 'បញ្ញា', 'វិបុល'];
+  const latinLastNames = ['SOK', 'CHAN', 'KIM', 'LY', 'MEAS', 'HENG', 'KEO', 'CHEA', 'NGUON', 'RATANA', 'ONG', 'SONG', 'SAT', 'IM', 'TIENG', 'HUY', 'PEN'];
+  const latinFirstNames = ['DARA', 'SOCHEAT', 'MENGHONG', 'SOPHEAKTRA', 'SREYNEANG', 'VUTHA', 'SOPHEA', 'VICHET', 'ROTHA', 'BOPHA', 'PHALLA', 'SAMBATH', 'RANY', 'SAMPHORS', 'THEARA', 'KOUSAL', 'PANHA', 'VIBOL'];
+
+  const genders = ['ប្រុស', 'ស្រី'];
+  const majors = [
+    'វិទ្យាសាស្ត្រកុំព្យូទ័រ (Computer Science)',
+    'គ្រប់គ្រងពាណិជ្ជកម្ម (Business Admin)',
+    'រចនាក្រាហ្វិក និងមេឌៀ (Design & Media)',
+    'ភាសាអង់គ្លេសពាណិជ្ជកម្ម (Business English)',
+    'បច្ចេកវិទ្យាព័ត៌មាន (Information Tech)',
+    'វិស្វកម្មអគ្គិសនី (Electrical Engineering)',
+    'ថ្នាក់ទី ១២ (Grade 12)'
+  ];
+
+  const shifts = ['វេនព្រឹក (Morning)', 'វេនរសៀល (Afternoon)', 'វេនយប់ (Evening)', 'ចុងសប្តាហ៍ (Weekend)'];
+  const statusesWeights = ['បានអនុម័ត', 'បានអនុម័ត', 'រង់ចាំពិនិត្យ', 'រង់ចាំពិនិត្យ', 'រង់ចាំពិនិត្យ', 'បដិសេធ'];
+  const provinces = ['ភ្នំពេញ', 'សៀមរាប', 'បាត់ដំបង', 'កណ្តាល', 'ព្រះសីហនុ', 'កំពង់ចាម', 'កំពង់ធំ', 'កំពត'];
+
+  const samplePhotos = [
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'
+  ];
+
+  const mockList = [];
+
+  for (let i = 1; i <= 1000; i++) {
+    const lastNameIdx = Math.floor(Math.random() * khmerLastNames.length);
+    const firstNameIdx = Math.floor(Math.random() * khmerFirstNames.length);
+    const gender = genders[Math.floor(Math.random() * genders.length)];
+    const major = majors[Math.floor(Math.random() * majors.length)];
+    const shift = shifts[Math.floor(Math.random() * shifts.length)];
+    const status = statusesWeights[Math.floor(Math.random() * statusesWeights.length)];
+    const prov = provinces[Math.floor(Math.random() * provinces.length)];
+    const photo = samplePhotos[Math.floor(Math.random() * samplePhotos.length)];
+    const phoneNum = '0' + (Math.floor(Math.random() * 89999999) + 10000000);
+
+    const year = Math.floor(Math.random() * 4) + 2003;
+    const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+    const day = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+
+    mockList.push({
+      id: `ADM-${String(i).padStart(4, '0')}`,
+      fullNameKh: `${khmerLastNames[lastNameIdx]} ${khmerFirstNames[firstNameIdx]}`,
+      fullNameEn: `${latinLastNames[lastNameIdx]} ${latinFirstNames[firstNameIdx]}`,
+      gender: gender,
+      dob: `${year}-${month}-${day}`,
+      pob: `ក្រុង${prov}, ខេត្ត${prov}`,
+      educationLevel: 'សញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (បាក់ឌុប)',
+      gradYear: '2024',
+      phone: phoneNum,
+      email: `${latinFirstNames[firstNameIdx].toLowerCase()}${i}@gmail.com`,
+      targetGrade: major,
+      studyShift: shift,
+      prevSchool: `វិទ្យាល័យ ហ៊ុន សែន ${prov}`,
+      guardianName: `${khmerLastNames[lastNameIdx]} ជា`,
+      guardianPhone: '0' + (Math.floor(Math.random() * 89999999) + 10000000),
+      address: `ភូមិ១, សង្កាត់១, ក្រុង${prov}, ខេត្ត${prov}`,
+      photo: photo,
+      status: status,
+      appliedDate: '2026-08-' + String(Math.floor(Math.random() * 19) + 1).padStart(2, '0'),
+      adminNotes: status === 'បានអនុម័ត' ? 'ឯកសារគ្រប់គ្រាន់ ទទួលបានការអនុម័ត។' : (status === 'បដិសេធ' ? 'ខ្វះឯកសារភ្ជាប់។' : 'កំពុងពិនិត្យពាក្យសុំ។')
+    });
+  }
+
+  studentsData = mockList;
+  saveData();
+  currentPage = 1;
+  refreshAllViews();
+
+  showToast('បានបង្កើតទិន្នន័យសិស្សគំរូ ១,០០០ នាក់ចូលក្នុងប្រព័ន្ធជោគជ័យ!', 'success');
 }
 
 // Cambodia Administrative Divisions Dataset
@@ -930,7 +1079,36 @@ function renderCharts() {
   if (shiftContainer) shiftContainer.innerHTML = shiftHtml || '<p style="color:var(--text-muted); margin:auto;">គ្មានទិន្នន័យ</p>';
 }
 
-// Render Admin Data Table
+// Pagination State & Data Table Rendering
+let currentPage = 1;
+let pageSize = 25;
+let searchDebounceTimer = null;
+
+function onSearchInput() {
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    currentPage = 1;
+    renderAdminTable();
+  }, 180);
+}
+
+function onFilterChange() {
+  currentPage = 1;
+  renderAdminTable();
+}
+
+function changePageSize(val) {
+  pageSize = parseInt(val, 10) || 25;
+  currentPage = 1;
+  renderAdminTable();
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderAdminTable();
+}
+
+// Render Admin Data Table with High Performance Pagination
 function renderAdminTable() {
   const tbody = document.getElementById('studentTableBody');
   if (!tbody) return;
@@ -953,12 +1131,35 @@ function renderAdminTable() {
     return matchSearch && matchStatus && matchShift;
   });
 
-  if (filtered.length === 0) {
+  const totalFiltered = filtered.length;
+  const totalPages = Math.ceil(totalFiltered / pageSize) || 1;
+
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, totalFiltered);
+  const pageItems = filtered.slice(startIndex, endIndex);
+
+  // Render Pagination Summary Text
+  const summaryEl = document.getElementById('paginationSummary');
+  if (summaryEl) {
+    if (totalFiltered === 0) {
+      summaryEl.textContent = 'បង្ហាញទិន្នន័យ 0 នៃសរុប 0 នាក់';
+    } else {
+      summaryEl.textContent = `បង្ហាញទិន្នន័យ ${startIndex + 1} - ${endIndex} នៃសរុប ${totalFiltered.toLocaleString()} នាក់ (ទំព័រ ${currentPage}/${totalPages})`;
+    }
+  }
+
+  // Render Pagination Control Buttons
+  renderPaginationButtons(totalPages);
+
+  if (pageItems.length === 0) {
     tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);"><i class="fa-solid fa-inbox" style="font-size: 2rem; display:block; margin-bottom:0.5rem;"></i>មិនមានទិន្នន័យស្របតាមការស្វែងរកឡើយ</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = filtered.map(s => {
+  tbody.innerHTML = pageItems.map(s => {
     let badgeClass = 'badge-pending';
     if (s.status === 'បានអនុម័ត') badgeClass = 'badge-approved';
     if (s.status === 'បដិសេធ') badgeClass = 'badge-rejected';
@@ -1002,6 +1203,49 @@ function renderAdminTable() {
       </td>
     </tr>`;
   }).join('');
+}
+
+function renderPaginationButtons(totalPages) {
+  const container = document.getElementById('paginationButtons');
+  if (!container) return;
+
+  if (totalPages <= 1) {
+    container.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+
+  // Previous Button
+  html += `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})" title="ទំព័រមុន"><i class="fa-solid fa-chevron-left"></i></button>`;
+
+  // Page Numbers logic
+  const maxVisiblePages = 5;
+  let startPage = Math.max(1, currentPage - 2);
+  let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+  if (endPage - startPage < maxVisiblePages - 1) {
+    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+  }
+
+  if (startPage > 1) {
+    html += `<button class="page-btn" onclick="goToPage(1)">1</button>`;
+    if (startPage > 2) html += `<span style="padding:0 0.2rem; color:var(--text-muted);">...</span>`;
+  }
+
+  for (let p = startPage; p <= endPage; p++) {
+    html += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+  }
+
+  if (endPage < totalPages) {
+    if (endPage < totalPages - 1) html += `<span style="padding:0 0.2rem; color:var(--text-muted);">...</span>`;
+    html += `<button class="page-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+  }
+
+  // Next Button
+  html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})" title="ទំព័របន្ទាប់"><i class="fa-solid fa-chevron-right"></i></button>`;
+
+  container.innerHTML = html;
 }
 
 // Quick Status Update
